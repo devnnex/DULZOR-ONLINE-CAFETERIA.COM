@@ -69,18 +69,44 @@ input[type="number"]::-webkit-outer-spin-button { margin: 0; -webkit-appearance:
 }
 body.admin-authenticated .admin-login { display: none; }
 
-.store-hours-form { display:grid; gap:.75rem; margin-bottom:1.25rem; padding:1rem; border:1px solid var(--line); border-radius:16px; }
+.store-hours-form {
+  display:grid;
+  gap:.65rem;
+  width:min(100%, 680px);
+  margin-bottom:1.25rem;
+  padding:clamp(.8rem, 2.4vw, 1.5rem);
+  border:1px solid #ead4da;
+  border-radius:20px;
+  background:#fff8f4;
+  color:#472732;
+}
 .store-hours-form :is(h3,p) { margin:0; }
-.store-hours-form fieldset { display:grid; gap:.45rem; margin:0; padding:0; border:0; min-width:0; }
-.store-hours-day { display:grid; grid-template-columns:minmax(7.5rem,1fr) repeat(2,minmax(0,8rem)); gap:.6rem; align-items:end; }
-.store-hours-day label { min-width:0; }
-.store-hours-day label:first-child { display:flex; align-items:center; align-self:center; gap:.4rem; }
-.store-hours-day input[type="time"] { min-width:0; width:100%; }
-.store-hours-day input[type="checkbox"] { width:auto; }
-.store-hours-form button { justify-self:start; }
+.store-hours-header h3 { color:#64283d; }
+.store-hours-form p { color:#735462; font-size:.85rem; }
+.store-hours-columns,.store-hours-day { display:grid; grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,8rem)); align-items:center; gap:.6rem; padding-inline:.65rem; }
+.store-hours-columns { color:#75465a; font-size:.73rem; font-weight:750; }
+.store-hours-form fieldset { display:grid; gap:.3rem; margin:0; padding:0; border:0; min-width:0; }
+.store-hours-day { padding-block:.3rem; min-height:48px; border-radius:10px; background:#f5ece9; }
+.store-hours-day.is-open { background:#f7e6ec; }
+.store-hours-day .store-hours-switch { position:relative; display:flex; align-items:center; gap:.45rem; min-height:40px; color:#542b3b; cursor:pointer; }
+.store-hours-switch input { position:absolute; inset:0; z-index:1; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.store-hours-switch span { position:relative; width:2rem; height:1.15rem; flex:none; border-radius:999px; background:#ac939b; }
+.store-hours-switch span::after { content:""; position:absolute; width:.85rem; height:.85rem; top:.15rem; left:.15rem; border-radius:50%; background:#fff; }
+.store-hours-switch input:checked + span { background:#8b3754; }
+.store-hours-switch input:checked + span::after { transform:translateX(.85rem); }
+.store-hours-switch input:focus-visible + span { outline:2px solid #8b3754; outline-offset:3px; }
+.store-hours-day input[type="time"] { min-width:0; width:100%; min-height:40px; padding:.25rem .4rem; border:1px solid #dcb9c5; border-radius:8px; background:#fffdfa; color:#542b3b; font:inherit; font-variant-numeric:tabular-nums; }
+.store-hours-day input[type="time"]:disabled { background:#f1e9e7; color:#78666c; opacity:.8; }
+.store-hours-actions { display:flex; gap:.5rem; flex-wrap:wrap; }
+.store-hours-actions .primary { background:#762c46; }
+.store-hours-actions .ghost { color:#762c46; }
+.store-hours-actions [hidden] { display:none; }
+.store-hours-form #storeHoursFeedback:empty { display:none; }
 @media(max-width:520px) {
-  .store-hours-day { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .store-hours-day label:first-child { grid-column:1 / -1; }
+  .store-hours-columns,.store-hours-day { grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1fr)); gap:.3rem; padding-inline:.35rem; }
+  .store-hours-day .store-hours-switch { gap:.25rem; font-size:.72rem; }
+  .store-hours-day input[type="time"] { font-size:16px; padding-inline:.2rem; }
+  .store-hours-switch span { scale:.85; transform-origin:left; margin-right:-.22rem; }
 }
 
 .admin-login-card {

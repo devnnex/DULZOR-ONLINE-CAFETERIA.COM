@@ -12485,27 +12485,53 @@ const App = (() => {
     const hoursForm = $("#storeHoursForm");
     if (hoursForm) {
       const days = $("#storeHoursDays");
-      const save = hoursForm.querySelector("button");
+      const save = hoursForm.querySelector('button[type="submit"]');
+      const copy = $("#storeHoursCopy");
+      const retry = $("#storeHoursRetry");
       const feedback = $("#storeHoursFeedback");
       days.innerHTML = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"].map(day => `
         <div class="store-hours-day">
-          <label><input type="checkbox" name="enabled"> ${day}</label>
-          <label>Apertura<input type="time" name="start" aria-label="Apertura del ${day}" required></label>
-          <label>Cierre<input type="time" name="end" aria-label="Cierre del ${day}" required></label>
+          <label class="store-hours-switch"><input type="checkbox" name="enabled" role="switch" aria-label="Abrir el ${day}"><span aria-hidden="true"></span><strong>${day}</strong></label>
+          <input type="time" name="start" value="08:00" aria-label="Apertura del ${day}" required>
+          <input type="time" name="end" value="18:00" aria-label="Cierre del ${day}" required>
         </div>`).join("");
       const rows = [...days.children];
       const toggle = row => {
         const enabled = row.querySelector('[name="enabled"]').checked;
+        row.classList.toggle("is-open",enabled);
         row.querySelectorAll('input[type="time"]').forEach(field => { field.disabled = !enabled; });
       };
-      days.addEventListener("change", event => toggle(event.target.closest(".store-hours-day")));
+      const openRows = () => rows.filter(row => row.querySelector('[name="enabled"]').checked);
+      const refreshCopy = () => { copy.disabled = days.disabled || openRows().length < 2; };
+      const setBusy = busy => { days.disabled = save.disabled = busy; refreshCopy(); };
+      days.addEventListener("change", event => {
+        if(event.target.name === "enabled") {
+          toggle(event.target.closest(".store-hours-day"));
+          refreshCopy();
+        }
+      });
+      copy.addEventListener("click", () => {
+        const [source,...rest] = openRows();
+        for (const name of ["start","end"]) {
+          const field = source.querySelector(`[name="${name}"]`);
+          if (!field.reportValidity()) return;
+        }
+        rest.forEach(row => ["start","end"].forEach(name => {
+          row.querySelector(`[name="${name}"]`).value = source.querySelector(`[name="${name}"]`).value;
+        }));
+        feedback.textContent = "Horario copiado desde " + source.querySelector("strong").textContent.toLowerCase() + ". Guarda para aplicarlo.";
+      });
+      const hoursError = (error, fallback) => /^Acci[oó]n no permitida\.?$/i.test(String(error.message || ""))
+        ? "La implementación de Apps Script todavía no reconoce el horario. Verifica que /exec sirva la versión actual y reintenta."
+        : error.message || fallback;
       let loadedToken;
       const loadHours = async () => {
         const token = state.authToken;
         if (state.activeAdminSection !== "brand" || !token || loadedToken === token) return;
         loadedToken = token;
+        retry.hidden = true;
         feedback.textContent = "Cargando horario…";
-        days.disabled = save.disabled = true;
+        setBusy(true);
         try {
           const result = await appsScriptRequest("dp_get_store_hours");
           if (!result.ok) throw Error(result.error);
@@ -12519,31 +12545,39 @@ const App = (() => {
             toggle(row);
           });
           feedback.textContent = hours.days ? "Zona horaria: " + hours.timezone : "La tienda está abierta todo el día hasta que guardes un horario.";
-          days.disabled = save.disabled = false;
+          setBusy(false);
         } catch (error) {
           if (token !== state.authToken) return;
           loadedToken = null;
-          feedback.textContent = error.message || "No se pudo cargar el horario.";
+          feedback.textContent = hoursError(error,"No se pudo cargar el horario.");
+          retry.hidden = false;
         }
       };
       window.addEventListener("dulzor-section-change", () => setTimeout(loadHours,0));
       window.addEventListener("dulzor-session-change", () => setTimeout(loadHours,0));
+      retry.addEventListener("click",loadHours);
       hoursForm.addEventListener("submit", async event => {
         event.preventDefault();
         if (save.disabled) return;
         const schedule = rows.map(row => row.querySelector('[name="enabled"]').checked ? {
           start:row.querySelector('[name="start"]').value, end:row.querySelector('[name="end"]').value
         } : null);
-        days.disabled = save.disabled = true;
+        const invalid = schedule.findIndex(day => day && day.start === day.end);
+        if (invalid >= 0) {
+          feedback.textContent = "La apertura y el cierre deben ser diferentes.";
+          rows[invalid].querySelector('[name="end"]').focus();
+          return;
+        }
+        setBusy(true);
         feedback.textContent = "Guardando horario…";
         try {
           const result = await appsScriptRequest("dp_save_store_hours",{days:schedule});
           if (!result.ok) throw Error(result.error);
           feedback.textContent = "Horario guardado. Zona horaria: " + result.storeHours.timezone;
         } catch (error) {
-          feedback.textContent = error.message || "No se pudo guardar el horario.";
+          feedback.textContent = hoursError(error,"No se pudo guardar el horario.");
         } finally {
-          days.disabled = save.disabled = false;
+          setBusy(false);
         }
       });
       void loadHours();
