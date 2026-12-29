@@ -12482,6 +12482,72 @@ const App = (() => {
       try { localStorage.setItem(OPEN_BALANCE_PRIVACY_KEY, openBalanceHidden ? "1" : "0"); } catch (_) { /* La preferencia se mantiene en memoria. */ }
       renderOpenBalance();
     });
+    const hoursForm = $("#storeHoursForm");
+    if (hoursForm) {
+      const days = $("#storeHoursDays");
+      const save = hoursForm.querySelector("button");
+      const feedback = $("#storeHoursFeedback");
+      days.innerHTML = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"].map(day => `
+        <div class="store-hours-day">
+          <label><input type="checkbox" name="enabled"> ${day}</label>
+          <label>Apertura<input type="time" name="start" aria-label="Apertura del ${day}" required></label>
+          <label>Cierre<input type="time" name="end" aria-label="Cierre del ${day}" required></label>
+        </div>`).join("");
+      const rows = [...days.children];
+      const toggle = row => {
+        const enabled = row.querySelector('[name="enabled"]').checked;
+        row.querySelectorAll('input[type="time"]').forEach(field => { field.disabled = !enabled; });
+      };
+      days.addEventListener("change", event => toggle(event.target.closest(".store-hours-day")));
+      let loadedToken;
+      const loadHours = async () => {
+        const token = state.authToken;
+        if (state.activeAdminSection !== "brand" || !token || loadedToken === token) return;
+        loadedToken = token;
+        feedback.textContent = "Cargando horario…";
+        days.disabled = save.disabled = true;
+        try {
+          const result = await appsScriptRequest("dp_get_store_hours");
+          if (!result.ok) throw Error(result.error);
+          if (token !== state.authToken) return;
+          const hours = result.storeHours;
+          rows.forEach((row,index) => {
+            const day = hours.days?.[index];
+            row.querySelector('[name="enabled"]').checked = Boolean(day);
+            row.querySelector('[name="start"]').value = day?.start || "08:00";
+            row.querySelector('[name="end"]').value = day?.end || "18:00";
+            toggle(row);
+          });
+          feedback.textContent = hours.days ? "Zona horaria: " + hours.timezone : "La tienda está abierta todo el día hasta que guardes un horario.";
+          days.disabled = save.disabled = false;
+        } catch (error) {
+          if (token !== state.authToken) return;
+          loadedToken = null;
+          feedback.textContent = error.message || "No se pudo cargar el horario.";
+        }
+      };
+      window.addEventListener("dulzor-section-change", () => setTimeout(loadHours,0));
+      window.addEventListener("dulzor-session-change", () => setTimeout(loadHours,0));
+      hoursForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (save.disabled) return;
+        const schedule = rows.map(row => row.querySelector('[name="enabled"]').checked ? {
+          start:row.querySelector('[name="start"]').value, end:row.querySelector('[name="end"]').value
+        } : null);
+        days.disabled = save.disabled = true;
+        feedback.textContent = "Guardando horario…";
+        try {
+          const result = await appsScriptRequest("dp_save_store_hours",{days:schedule});
+          if (!result.ok) throw Error(result.error);
+          feedback.textContent = "Horario guardado. Zona horaria: " + result.storeHours.timezone;
+        } catch (error) {
+          feedback.textContent = error.message || "No se pudo guardar el horario.";
+        } finally {
+          days.disabled = save.disabled = false;
+        }
+      });
+      void loadHours();
+    }
     $("#businessForm")?.addEventListener("input",event=>{
       if (["business_name","subtitle","accent_color"].includes(event.target.name)) {
         state.businessFormDirty = true;

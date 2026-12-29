@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://zwguroyjngzrdbdwvzkg.supabase.co wss://zwguroyjngzrdbdwvzkg.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="app-version" content="20261229-dulzor-v3">
+  <meta name="app-version" content="20261229-dulzor-v4">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <script defer src="./pwa-updates.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -24,7 +24,7 @@
   <link rel="manifest" href="./cliente.webmanifest?v=black-logo-v2" />
   <link rel="stylesheet" href="./styles.css?v=dulzor-20261109-v12" />
   <link rel="stylesheet" href="./order-extras.css?v=dulzor-20261027-v11" />
-<link rel="stylesheet" href="cliente-theme.css?v=20261229-dulzor-v3">
+<link rel="stylesheet" href="cliente-theme.css?v=20261229-dulzor-v4">
 <link rel="stylesheet" href="checkout-fields.css?v=20261120-v95">
 <script defer src="business-language.js?v=1"></script>
 <link rel="stylesheet" href="date-format.css?v=1">
@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="reception-notices.css?v=3">
 <link rel="stylesheet" href="system-dialogs.css?v=1">
 <script defer src="system-dialogs.js?v=1"></script>
-<script defer src="product-images.js?v=20261229-dulzor-v3"></script>
+<script defer src="product-images.js?v=20261229-dulzor-v4"></script>
 <link rel="stylesheet" href="packaging.css?v=1">
 <script defer src="packaging.js?v=5"></script>
 <script defer src="combined-pizza-pricing.js?v=20261128-v100"></script>
@@ -66,8 +66,9 @@
       <label class="search"><span>⌕</span><input id="search" type="search" placeholder="¿Qué se te antoja hoy?" autocomplete="off" /><button id="clear-search" type="button" aria-label="Limpiar búsqueda" hidden>×</button></label>
     </section>
 
+    <p id="store-closed" class="store-closed" role="status" hidden>La tienda está cerrada en estos momentos.</p>
     <section class="menu" id="menu">
-      <div class="section-head"><div><small>MENÚ DULZOR</small><h2>Elige tu favorito</h2></div><span class="open"><i></i>Pedidos online</span></div>
+      <div class="section-head store-menu-heading"><div><small>MENÚ DULZOR</small><h2>Elige tu favorito</h2></div><span class="open" id="store-status"><i></i><span>Pedidos online</span></span></div>
       <div class="categories" id="categories" role="tablist" aria-label="Categorías del menú"></div>
       <p class="catalog-connection" id="catalog-connection" role="status" hidden></p>
       <div class="product-grid" id="products" aria-live="polite"></div>
@@ -98,7 +99,7 @@
     </section>
   </div>
 
-  <div class="overlay welcome-overlay" id="welcome-overlay">
+  <div class="overlay welcome-overlay" id="welcome-overlay" hidden>
     <section class="welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-copy">
       <button class="welcome-dismiss" id="welcome-dismiss" type="button" aria-label="Cerrar">×</button>
       <div class="welcome-mark" aria-hidden="true">☕</div>
@@ -122,12 +123,12 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden><strong id="toast-title"></strong><span id="toast-copy"></span></div>
-  <script src="./config.js?v=dulzor-20261030-v10" defer></script>
+  <script src="./config.js?v=20261229-dulzor-v4" defer></script>
   <script defer src="catalog-snapshot.js?v=20261128-v96"></script>
   <script src="./performance.js?v=dulzor-20261120-v95" defer></script>
   <script src="./vendor/supabase.js" defer></script>
   <script src="./order-services.js?v=dulzor-20261027-v9" defer></script>
-  <script src="./order-extras.js?v=20261229-dulzor-v3" defer></script>
-  <script src="./pedidos.js?v=20261229-dulzor-v3" defer></script>
+  <script src="./order-extras.js?v=20261229-dulzor-v4" defer></script>
+  <script src="./pedidos.js?v=20261229-dulzor-v4" defer></script>
 </body>
 </html>

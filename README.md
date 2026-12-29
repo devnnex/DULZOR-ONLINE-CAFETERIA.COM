@@ -25,6 +25,10 @@ La carta se lee automáticamente desde `Menu_Web` y `Adicionales_Web`. Las fotos
 
 ### Operación y alojamiento
 
+En **Administración → Marca → Horario de la tienda en línea** puedes configurar aperturas y cierres de lunes a domingo. Desmarca los días sin servicio. Si el cierre es anterior a la apertura, el turno continúa hasta el día siguiente. La hora corresponde a la zona del negocio, configurada en Apps Script.
+
+Para activar esta función en una instalación existente, reemplaza `Code.gs` en Apps Script y actualiza la implementación actual a una **nueva versión**, conservando la URL `/exec`. La carta permanece abierta todo el día hasta guardar el primer horario.
+
 - `npm ci` y `npm run dev` abren la vista previa en `http://127.0.0.1:4173`. En Windows también puedes usar `VISTA-PREVIA.cmd`.
 - En `admin.html`, carga productos, opciones, barrios y métodos de pago. Si usas pizzas combinadas, configura el precio de cada tamaño y el recargo de cada sabor en la carta. Se aplica el mayor recargo entre los sabores elegidos. El empaque empieza en cero. Si lo cobras, configura los importes en `packagingFees` de `config.js` y en `DP_PACKAGING_FEES` de `Code.gs` antes de publicar.
 - Verifica un pedido de prueba, su recepción en caja y una comanda desde `mesero.html`. `mesa.html` recibe los enlaces de mesa generados desde el panel.

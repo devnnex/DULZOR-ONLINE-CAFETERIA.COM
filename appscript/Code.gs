@@ -7,7 +7,7 @@
  */
 
 var APP = {
-  version: "3.26.0-dulzor",
+  version: "3.27.0-dulzor",
   spreadsheetId: "1DEt5o9j2yWqA_IBsT-lleOs6Ky4bn77KgClZVcz_n5A",
   supabaseUrl: "https://zwguroyjngzrdbdwvzkg.supabase.co",
   properties: {
@@ -249,7 +249,7 @@ function apiRequest(payloadText) {
     return result;
   } catch (error) {
     if (request.action === "createOrder") {
-      if (["ORDER_VALIDATION", "ORDER_PRICE_CHANGED"].indexOf(error.code) >= 0) {
+      if (["ORDER_VALIDATION", "ORDER_PRICE_CHANGED", "STORE_CLOSED"].indexOf(error.code) >= 0) {
         return { ok: false, retryable: false, code: error.code, error: error.message };
       }
       console.error(error);
@@ -1820,6 +1820,12 @@ function dpDispatch_(request) {
   if (action === 'dp_get_catalog') return dpCatalog_(false);
   if (action === 'createOrder') return dpCreateOrder_(request.order || payload.order,null,request.clientSignals===true);
   var user = validateSupabaseUser_(request.authToken);
+  if (action === 'dp_get_store_hours' || action === 'dp_save_store_hours') {
+    requireSection_(user, 'brand');
+    validateOrigin_(request.origin);
+    if (action === 'dp_get_store_hours') return {ok:true, storeHours:dpStoreHours_()};
+    return dpSaveStoreHours_(payload);
+  }
   if(action==='dp_save_individual_sale'){
     requireManager_(user);dpRequireOrders_(user);validateOrigin_(request.origin);
     return dpSaveIndividualSale_(payload,user);
@@ -2021,6 +2027,36 @@ function dpSaveDeliverySector_(payload,user) {
   });
 }
 
+function dpStoreHours_() {
+  var saved = PropertiesService.getScriptProperties().getProperty('DP_STORE_HOURS');
+  return {days:saved ? JSON.parse(saved) : null, timezone:getTimezone_()};
+}
+
+function dpSaveStoreHours_(payload) {
+  var days = payload.days;
+  var validTime = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  if (!Array.isArray(days) || days.length !== 7 || !days.every(function (day) {
+    return day === null || (day && typeof day.start === 'string' && typeof day.end === 'string'
+      && validTime.test(day.start) && validTime.test(day.end) && day.start !== day.end);
+  })) throw new Error('Revisa las horas de apertura y cierre de cada día.');
+  var result = dpWithLock_(function () {
+    PropertiesService.getScriptProperties().setProperty('DP_STORE_HOURS', JSON.stringify(days));
+    dpInvalidateCatalog_();
+    return {ok:true, storeHours:dpStoreHours_()};
+  });
+  dpSignalOrder_('catalog-changed','',false);
+  return result;
+}
+
+function dpStoreIsOpen_(hours, now) {
+  if (!hours.days) return true;
+  var local = Utilities.formatDate(now, hours.timezone, 'u HH:mm').split(' ');
+  var index = Number(local[0]) - 1, time = local[1];
+  var today = hours.days[index], yesterday = hours.days[(index + 6) % 7];
+  return Boolean((today && time >= today.start && (today.start > today.end || time < today.end))
+    || (yesterday && yesterday.start > yesterday.end && time < yesterday.end));
+}
+
 function dpCatalog_(admin) {
   var cache = CacheService.getScriptCache(), cached = !admin && cache.get('DP_CATALOG');
   if(cached) {
@@ -2028,6 +2064,7 @@ function dpCatalog_(admin) {
     if (cachedCatalog.combinedPricingMode === 'flavors-v1') return cachedCatalog;
   }
   var result={ok:true,pricingMode:'size-total-v1',combinedPricingMode:'flavors-v1',revision:PropertiesService.getScriptProperties().getProperty('DP_CATALOG_REVISION') || '0'};
+  result.storeHours = dpStoreHours_();
   ['products','toppings','payments','neighborhoods'].forEach(function(key){
     var rows=dpRows_(key);
     if(key==='neighborhoods'){
@@ -2261,6 +2298,7 @@ function dpCreateOrder_(raw,staffUser,clientSignals) {
       return dpOrderResult_(duplicate,true);
     }
     if(staffUser&&customerName.length<2)dpRejectOrder_('Escribe el nombre del cliente (mínimo 2 caracteres).');
+    if(!staffUser&&!dpStoreIsOpen_(dpStoreHours_(),new Date()))dpRejectOrder_('La tienda está cerrada en estos momentos.','STORE_CLOSED');
     // Authoritative prices and availability, including direct edits to Sheets.
     var catalog=staffUser?dpStaffOrderCatalog_(raw.items):dpCatalog_(true),priced;
     try{priced=staffUser?dpPriceStaffOrder_(raw,catalog):dpPriceOrder_(raw,catalog);}

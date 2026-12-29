@@ -6,7 +6,7 @@
   const CONFIG = window.DULZOR_CONFIG;
   const fast = window.DulzorPerformance;
   const WHATSAPP_NUMBERS = (CONFIG.whatsappNumbers || []).map(number => String(number).replace(/\D/g, '')).filter(number => /^\d{8,15}$/.test(number));
-  const contactWhatsAppUrl = number => `https://api.whatsapp.com/send?phone=${number}&text=${encodeURIComponent('Hola, quiero hacer un pedido.')}`;
+  const contactWhatsAppUrl = number => `https://api.whatsapp.com/send?phone=${number}&text=${encodeURIComponent('Hola Dulzor, quiero hacer un pedido.')}`;
   const whatsappContact = document.querySelector('.store-whatsapp');
   if (whatsappContact && WHATSAPP_NUMBERS.length) {
     whatsappContact.hidden = false;
@@ -14,7 +14,7 @@
     WHATSAPP_NUMBERS.forEach((number, index) => {
       const link = document.createElement('a');
       link.href = contactWhatsAppUrl(number);
-      link.textContent = '+' + number;
+      link.textContent = number.replace(/^57(\d{3})(\d{7})$/, '+57 $1 $2');
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       if (index) whatsappContact.append(' · ');
@@ -235,6 +235,7 @@
   }
 
   function showAvailabilityAlert() {
+    if (!storeOpen) return;
     const issues = cartAvailabilityIssues();
     const signature = issues.map(issue => `${issue.item.key}:${issue.reasons.join('|')}`).sort().join('::');
     if (!issues.length) {
@@ -282,6 +283,33 @@
         .replace(/\.\s*Disponible en\s+/i, '. ');
     }
     return { description, modifiers: groups };
+  }
+
+  let storeHours, storeOpen = false, storeChecked = false;
+  let hoursClock, hoursTimer;
+  const storeAreas = $$('.site-header, .hero-wrap, #menu, .bottom-nav');
+
+  function updateStoreStatus() {
+    clearTimeout(hoursTimer);
+    let open = storeChecked;
+    if (open && storeHours?.days) {
+      const parts = Object.fromEntries(hoursClock.formatToParts(new Date()).map(part => [part.type, part.value]));
+      const index = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(parts.weekday);
+      const time = parts.hour + ':' + parts.minute;
+      const today = storeHours.days[index], yesterday = storeHours.days[(index + 6) % 7];
+      open = Boolean((today && time >= today.start && (today.start > today.end || time < today.end))
+        || (yesterday && yesterday.start > yesterday.end && time < yesterday.end));
+      hoursTimer = setTimeout(updateStoreStatus, 60000 - Date.now()%60000 + 30);
+    }
+    if (storeOpen && !open) {
+      for (const overlay of ['welcome','product','availability']) hideOverlay(overlay);
+      if (!['sending','success'].includes(state.cartStep)) hideOverlay('cart');
+    }
+    storeOpen = open;
+    document.body.classList.toggle('store-is-closed', storeChecked && !open);
+    storeAreas.forEach(element => { element.inert = storeChecked && !open; });
+    $('#store-closed').hidden = !storeChecked || open;
+    $('#store-status span').textContent = !storeChecked ? 'Consultando horario' : open ? 'Pedidos online' : 'Tienda cerrada';
   }
 
   function applyStoreData(data) {
@@ -332,7 +360,18 @@
     }
     try {
       const result = fast?.loadCatalog ? await fast.loadCatalog({force}) : await window.DulzorServices.api('dp_get_catalog');
-      applyStoreData(result);state.catalogReady = true;if(connection)connection.hidden=true;
+      applyStoreData(result);
+      const firstCheck = !storeChecked;
+      storeHours = result.storeHours;
+      if (storeHours?.days) {
+        hoursClock = new Intl.DateTimeFormat('en-GB',{timeZone:storeHours.timezone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+      }
+      storeChecked = true;
+      state.catalogReady = true;
+      updateStoreStatus();
+      if(firstCheck && storeOpen) showOverlay('welcome');
+      if(!firstCheck && storeOpen) showAvailabilityAlert();
+      if(connection)connection.hidden=true;
     } catch(error) {
       if(connection){connection.hidden=false;connection.innerHTML='La carta sigue visible. Conéctate para verificar precios y disponibilidad. <button type="button" data-retry-catalog>Reintentar</button>';}
       else if(showError)toast('Carta pendiente de conexión',error.message);
@@ -396,6 +435,7 @@
   function quantityMarkup(value,key='detail') { return `<div class="quantity ${key !== 'detail' ? 'compact' : ''}" data-quantity="${escapeHtml(key)}"><button data-qty="minus" aria-label="Disminuir">−</button><b>${value}</b><button data-qty="plus" aria-label="Aumentar">+</button></div>`; }
 
   function openProduct(product,item=null) {
+    if (!storeOpen) return;
     if (!product || product.available === false) { toast('Producto agotado','Estará disponible nuevamente muy pronto.'); return; }
     state.active = product;
     state.selections = defaultSelections(product);
@@ -583,7 +623,7 @@
     if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='mesa-cart-accepted')return;
     state.cart=[];saveCart();hideOverlay('cart');
   });
-  function openCart() { state.checkoutError = ''; state.cartStep = readPendingOrder() ? 'recovery' : 'cart'; renderCart(); showOverlay('cart'); }
+  function openCart() { if(!storeOpen)return; state.checkoutError = ''; state.cartStep = readPendingOrder() ? 'recovery' : 'cart'; renderCart(); showOverlay('cart'); }
   function showOverlay(name) { $(`#${name}-overlay`).hidden = false; document.body.classList.add('modal-open'); }
   function hideOverlay(name) { if(name==='cart')clearTimeout(state.redirectTimer); $(`#${name}-overlay`).hidden = true; if (!$$('.overlay:not([hidden])').length) document.body.classList.remove('modal-open'); }
   function setNeighborhood(value) {
@@ -668,6 +708,8 @@
     return JSON.stringify(state.cart.map(item=>[item.key,item.quantity,legacy?item.unitPrice:item.selections]));
   }
   async function confirmOrder() {
+    updateStoreStatus();
+    if (!storeOpen) return;
     if (state.cartStep === 'sending' || state.receiptBusy) return;
     const pending=readPendingOrder();if(pending)return sendOrder(pending.order,pending.cartFingerprint);
     if (!state.catalogReady) {
@@ -740,6 +782,13 @@
     }
     if (!result.ok) {
       clearPendingOrder(order.requestId);
+      if(result.code === 'STORE_CLOSED') {
+        state.cartStep = 'cart';
+        hideOverlay('cart');
+        toast('La tienda está cerrada en estos momentos.');
+        void loadStoreData(true);
+        return;
+      }
       state.fulfillment = order.fulfillment;
       state.payment = order.paymentId;
       state.customer = {name:order.customerName,phone:order.phone,address:order.address,neighborhood:order.neighborhood,notes:order.notes};
@@ -844,7 +893,8 @@
   });
   $('#favorites').addEventListener('click', () => {state.favoritesOnly=!state.favoritesOnly;$('#favorites').classList.toggle('active',state.favoritesOnly);state.category='Todo el menú';renderCategories();renderProducts();$('#menu').scrollIntoView({behavior:'smooth'});});
   $('#profile').addEventListener('click', () => toast('Perfil','Puedes consultar los detalles de tu pedido al confirmarlo.'));
-  document.body.classList.add('modal-open');
+  updateStoreStatus();
+  document.addEventListener('visibilitychange',updateStoreStatus);
   $('#welcome-close').addEventListener('click', () => hideOverlay('welcome')); $('#welcome-dismiss').addEventListener('click', () => hideOverlay('welcome')); $('#welcome-overlay').addEventListener('click', event => { if (event.target.id === 'welcome-overlay') hideOverlay('welcome'); });
   $('#availability-dismiss').addEventListener('click', () => hideOverlay('availability'));
   $('#availability-review').addEventListener('click', () => { hideOverlay('availability'); $('#welcome-overlay').hidden = true; openCart(); });
@@ -855,6 +905,6 @@
   else { renderCategories(); renderProducts(); }
   $('#catalog-connection')?.addEventListener('click',event=>{if(event.target.closest('[data-retry-catalog]'))void loadStoreData(true);});
   updateCounts();
-  void loadStoreData(true,false,false);
+  void loadStoreData(true);
   connectRealtime();
 })();
