@@ -1,5 +1,5 @@
 const PWA_BRAND_CACHE = "dulzor-pwa-brand-v3";
-const APP_ASSET_CACHE = "dulzor-assets-20261229-dulzor-v2";
+const APP_ASSET_CACHE = "dulzor-assets-20261229-dulzor-v3";
 // Las fotos subidas reciben una ruta nueva; no se descargan por cada publicación.
 const PRODUCT_IMAGE_CACHE = "dulzor-product-images-v1";
 const imageRequests = new Map();
@@ -91,7 +91,7 @@ self.addEventListener("fetch", (event) => {
     const cache = await caches.open(PWA_BRAND_CACHE);
     const cached = await cache.match(event.request, { ignoreSearch: true });
     if (cached) return cached;
-    if(assetName.startsWith('pwa-admin-'))return fetch(assetName.endsWith('.webmanifest')?'./manifest.webmanifest':assetName.includes('192')?'./images/admin-icon-192.png':'./images/admin-icon-512.png');
-    return fetch(assetName === "pwa-manifest.webmanifest" ? "./manifest.webmanifest" : assetName==='pwa-icon-192.png'?'./images/icon-192.png':'./images/icon-512.png');
+    if(assetName.startsWith('pwa-admin-'))return fetch(assetName.endsWith('.webmanifest')?'./manifest.webmanifest':assetName.includes('192')?'./images/dulzor-icon-192.png':'./images/dulzor-icon-512.png');
+    return fetch(assetName === "pwa-manifest.webmanifest" ? "./manifest.webmanifest" : assetName==='pwa-icon-192.png'?'./images/dulzor-icon-192.png':'./images/dulzor-icon-512.png');
   })());
 });

@@ -62,147 +62,50 @@ input[type="number"]::-webkit-outer-spin-button { margin: 0; -webkit-appearance:
   z-index: 200;
   display: grid;
   place-items: center;
-  padding: 1rem;
-  isolation: isolate;
-  overflow: hidden;
-  background: #050505;
+  padding: clamp(1rem, 4vw, 2rem);
+  overflow: auto;
+  background: radial-gradient(ellipse at 20% 5%, #824257, transparent 62%),
+    linear-gradient(145deg, #591b30, #29151e);
 }
-
-.admin-login::before {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  inset: -5%;
-  background: #050505 url("images/logo.svg") center / min(104vw, 1100px) auto no-repeat;
-  filter: brightness(.6) contrast(1.08);
-  opacity: .28;
-}
-
-.admin-login::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(circle at center, rgba(0, 0, 0, .32), rgba(0, 0, 0, .88));
-}
-
 body.admin-authenticated .admin-login { display: none; }
 
 .admin-login-card {
-  position: relative;
-  width: min(420px, 100%);
+  width: min(410px, 100%);
   display: grid;
-  gap: .9rem;
-  padding: 1.5rem;
-  border-radius: 22px;
-  color: #fff;
-  background: rgba(5, 5, 5, .86);
-  border: 1px solid rgba(255, 255, 255, .28);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, .62);
-  backdrop-filter: blur(12px);
+  gap: .85rem;
+  padding: clamp(1.25rem, 5vw, 2.25rem);
+  border-radius: 24px;
+  color: #3c2228;
+  background: #fff8f2;
+  border: 1px solid #f2cbd6;
+  box-shadow: 0 24px 70px #24101866;
 }
 
 .admin-login-logo {
-  position: absolute;
-  top: 1.05rem;
-  right: 1.05rem;
-  width: 96px;
-  height: 76px;
+  display: block;
+  width: min(216px, 80%);
+  height: auto;
+  aspect-ratio: 820 / 320;
   object-fit: contain;
-  border-radius: 0;
-  clip-path: none;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .55));
+  margin: 0 auto .45rem;
+  border-radius: 10px;
 }
-
-.admin-login-card > svg { color: #fff; }
 .admin-login-card h1, .admin-login-card p { margin: 0; }
-.admin-login-card p, .admin-login-card .eyebrow { color: rgba(255, 255, 255, .76); }
-.admin-login-card label { color: #fff; }
-.admin-login-card input { color: #111; border-color: rgba(255, 255, 255, .72); background: #fff; }
-.admin-login-card input:focus { border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .22); }
+.admin-login-card h1 { font-family: Georgia, serif; color: #5e2636; font-size: 2rem; font-weight: 600; }
+.admin-login-card p { color: #694753; }
+.admin-login-card .eyebrow { color: #874359; }
+.admin-login-card label { color: #4d2a36; }
+.admin-login-card input { color: #3c2228; border-color: #ddbec5; background: #fffdf9; }
+.admin-login-card input:focus { border-color: #a34a65; box-shadow: 0 0 0 3px #a34a6529; }
 .admin-login-card .primary {
-  --neon-color: #f51f35;
-  --login-neon-angle: 0deg;
-  position: relative;
-  isolation: isolate;
-  overflow: visible;
-  color: #fff;
-  border: 0;
-  background: #050505;
-  box-shadow: none;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  text-shadow: 0 0 7px rgba(255, 255, 255, .72);
-  transition: color .32s ease, background-color .32s ease, box-shadow .32s ease, transform .16s ease;
+  color: #fff8f2;
+  border: 1px solid transparent;
+  background: #762c46;
+  box-shadow: 0 8px 20px #762c462e;
 }
-
-.admin-login-card .primary::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: -1px;
-  padding: 1px;
-  border-radius: inherit;
-  background: conic-gradient(
-    from var(--login-neon-angle),
-    transparent 0 70%,
-    rgba(245, 31, 53, .08) 76%,
-    rgba(245, 31, 53, .42) 83%,
-    var(--neon-color) 88%,
-    rgba(245, 31, 53, .5) 92%,
-    transparent 98% 100%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  filter: drop-shadow(0 0 3px rgba(245, 31, 53, .72));
-  pointer-events: none;
-  animation: loginNeonCircuit 2.8s linear infinite;
-}
-
-.admin-login-card .primary::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 12%;
-  right: 12%;
-  top: calc(100% + 9px);
-  height: 18px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(245, 31, 53, .36), transparent 70%);
-  filter: blur(8px);
-  opacity: .18;
-  transform: scaleX(.68);
-  transition: opacity .32s ease, transform .32s ease, filter .32s ease;
-  pointer-events: none;
-}
-
-.admin-login-card .primary:hover,
-.admin-login-card .primary:focus-visible {
-  color: #fff;
-  background: #bc1325;
-  text-shadow: none;
-  box-shadow:
-    0 0 5px rgba(245, 31, 53, .98),
-    0 0 16px rgba(245, 31, 53, .82),
-    0 0 38px rgba(245, 31, 53, .52),
-    0 0 72px rgba(245, 31, 53, .28);
-}
-
-.admin-login-card .primary:hover::before,
-.admin-login-card .primary:focus-visible::before { filter: drop-shadow(0 0 5px rgba(245, 31, 53, .88)); }
-
-.admin-login-card .primary:hover::after,
-.admin-login-card .primary:focus-visible::after {
-  opacity: .72;
-  filter: blur(10px);
-  transform: scaleX(1.06);
-}
-
-.admin-login-card .primary:focus-visible { outline: 2px solid #f51f35; outline-offset: 5px; }
-.admin-login-card .primary:active { transform: scale(.98); }
-.admin-login-card small { min-height: 1.2em; color: #ffb4b4; }
+.admin-login-card .primary:hover { background: #5f2137; }
+.admin-login-card .primary:focus-visible { outline: 2px solid #a34a65; outline-offset: 3px; }
+.admin-login-card small { min-height: 1.2em; color: #912547; }
 
 @property --login-neon-angle {
   syntax: "<angle>";
@@ -215,13 +118,11 @@ body.admin-authenticated .admin-login { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .admin-login-card .primary::before { animation: none; }
   .admin-login-card .primary,
   .admin-login-card .primary::after { transition-duration: .01ms; }
 }
 
 @media (max-width: 480px) {
-  .admin-login-logo { width: 84px; height: 64px; }
 }
 @media (max-height: 620px) {
   .admin-login { place-items: start center; overflow-y: auto; }
