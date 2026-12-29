@@ -2594,8 +2594,8 @@ body.receipt-open {
 }
 
 .admin-sidebar .ghost.sound-active {
-  color: #c8ffdf;
-  background: rgba(47, 209, 124, .14);
+  color: var(--sidebar-rosado-claro);
+  background: color-mix(in srgb, var(--sidebar-vinotinto) 25%, transparent);
 }
 
 input, select, textarea {
@@ -4171,18 +4171,24 @@ button:active, .primary:active, .ghost:active, .icon-btn:active, .chip:active { 
 }
 
 /* Mejoras POS: agrupacion, mesas, caja, cuentas y chat */
+.admin-sidebar {
+  --sidebar-vinotinto: #a74560;
+  --sidebar-rosado: #e5a1b4;
+  --sidebar-rosado-claro: #f6c4d1;
+}
+
+.admin-sidebar nav a {
+  border-left: 3px solid var(--section-neon-color);
+  background: color-mix(in srgb, var(--section-neon-color) 7%, transparent);
+}
+
 .admin-sidebar nav a:nth-child(-n + 4) {
-  border-left: 3px solid rgba(245, 31, 53, .9);
-  background: rgba(245, 31, 53, .055);
+  --section-neon-color: var(--sidebar-vinotinto);
 }
 
 .admin-sidebar nav a:nth-child(n + 5) {
-  border-left: 3px solid rgba(245, 207, 73, .8);
-  background: rgba(245, 207, 73, .045);
+  --section-neon-color: var(--sidebar-rosado);
 }
-
-.admin-sidebar nav a:nth-child(-n + 4).active { --section-neon-color: #f51f35; }
-.admin-sidebar nav a:nth-child(n + 5).active { --section-neon-color: #f5cf49; }
 
 .admin-sidebar nav a.active {
   --login-neon-angle: 0deg;
@@ -4869,16 +4875,16 @@ body[data-page="admin"] { overflow-x: hidden; }
   overflow-y: auto;
   contain: paint;
   scrollbar-width: thin;
-  scrollbar-color: #f5cf49 rgba(255, 255, 255, .08);
+  scrollbar-color: var(--sidebar-rosado) rgba(255, 255, 255, .08);
 }
 .admin-sidebar nav::-webkit-scrollbar-track { background: rgba(255, 255, 255, .08); }
 .admin-sidebar nav::-webkit-scrollbar-thumb {
   border-color: transparent;
-  background: linear-gradient(180deg, #ffe992, #f5cf49);
+  background: linear-gradient(180deg, var(--sidebar-rosado-claro), var(--sidebar-rosado));
   background-clip: padding-box;
-  box-shadow: 0 0 12px rgba(245, 207, 73, .25);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--sidebar-rosado) 25%, transparent);
 }
-.admin-sidebar nav::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #fff0ad, #ffe078); background-clip: padding-box; }
+.admin-sidebar nav::-webkit-scrollbar-thumb:hover { background: var(--sidebar-rosado-claro); background-clip: padding-box; }
 .admin-sidebar .sound-box { margin-top: .2rem; }
 .admin-sidebar .operator-box { flex: 0 0 auto; }
 

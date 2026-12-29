@@ -1,5 +1,5 @@
 const PWA_BRAND_CACHE = "dulzor-pwa-brand-v3";
-const APP_ASSET_CACHE = "dulzor-assets-20261229-dulzor-v1";
+const APP_ASSET_CACHE = "dulzor-assets-20261229-dulzor-v2";
 // Las fotos subidas reciben una ruta nueva; no se descargan por cada publicación.
 const PRODUCT_IMAGE_CACHE = "dulzor-product-images-v1";
 const imageRequests = new Map();

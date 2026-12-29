@@ -598,7 +598,10 @@
     })();return catalogLoading;
   }
   function applyCatalogItem(kind,item){catalogEpoch++;catalog[kind]=[...(catalog[kind]||[]).filter(row=>row.id!==item.id),item].sort((a,b)=>a.sort_order-b.sort_order||String(a.name).localeCompare(String(b.name)));}
-  function removeCatalogPhoto(path,message){void api().db.storage.from('product-images').remove([path]).then(({error})=>{if(error)notify(message,true);}).catch(()=>notify(message,true));}
+  function removeCatalogPhoto(path,message){
+    if(window.DulzorImages.isBundled(path))return;
+    void api().db.storage.from('product-images').remove([path]).then(({error})=>{if(error)notify(message,true);}).catch(()=>notify(message,true));
+  }
   function neighborhoodSector(item) {
     if(item.delivery_sector)return Number(item.delivery_sector);
     if(Array.isArray(catalog.deliverySectors))return 0;

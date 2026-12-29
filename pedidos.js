@@ -291,7 +291,7 @@
       const toppingRows = data.toppings || [];
       toppingCatalog = toppingRows;
       products = catalogProducts.map(row => ({
-        id:row.id,name:row.name,category:row.category,price:Number(row.price),image:window.DulzorImages.resolve(row),isExampleImage:!window.DulzorImages.hasOwn(row),
+        id:row.id,name:row.name,category:row.category,price:Number(row.price),image:window.DulzorImages.resolve(row),isExampleImage:!window.DulzorImages.hasOwn(row)||window.DulzorImages.isBundled(row.image_path),
         badge:row.badge,featured:row.featured,available:row.available,sort_order:row.sort_order,
         ...clientProductDetails(row,buildModifiers(row.modifiers,toppingRows,absoluteSizePrices,catalogProducts,combinedPricing))
       }));
